@@ -1,17 +1,6 @@
 {{/*
-ConfigMaps for Poirot config files.
-
-When installing from source (the repo), these are populated by the
-post-install hook or manually via:
-  kubectl create configmap poirot-fingerprint --from-file=fingerprint.yml=hawk-scanner/fingerprint.yml -n poirot
-  kubectl create configmap poirot-connection-seed --from-file=connection.yml=hawk-scanner/connection.yml -n poirot
-  kubectl create configmap poirot-scripts --from-file=notification_manager.py=hawk-scanner/notification_manager.py -n poirot
-  kubectl create configmap poirot-keycloak-realm --from-file=poirot-realm.json=keycloak/poirot-realm.json -n poirot
-  kubectl create configmap poirot-keycloak-theme --from-file=login.css=keycloak/themes/poirot/login/resources/css/login.css -n poirot
-
-Helm cannot include files outside the chart directory, so we create empty
-placeholder ConfigMaps here. The install script (install.sh) populates them
-from repo files before helm install.
+ConfigMaps for Poirot config files, loaded from the chart's files/ directory.
+To customize, edit the files under helm/poirot/files/ before installing.
 */}}
 apiVersion: v1
 kind: ConfigMap
@@ -20,7 +9,8 @@ metadata:
   namespace: {{ include "poirot.namespace" . }}
   labels:
     {{- include "poirot.labels" . | nindent 4 }}
-data: {}
+data:
+  {{- (.Files.Glob "files/fingerprint.yml").AsConfig | nindent 2 }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -29,18 +19,10 @@ metadata:
   namespace: {{ include "poirot.namespace" . }}
   labels:
     {{- include "poirot.labels" . | nindent 4 }}
-data: {}
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: poirot-scripts
-  namespace: {{ include "poirot.namespace" . }}
-  labels:
-    {{- include "poirot.labels" . | nindent 4 }}
-data: {}
----
+data:
+  {{- (.Files.Glob "files/connection.yml").AsConfig | nindent 2 }}
 {{- if .Values.keycloak.enabled }}
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -48,7 +30,8 @@ metadata:
   namespace: {{ include "poirot.namespace" . }}
   labels:
     {{- include "poirot.labels" . | nindent 4 }}
-data: {}
+data:
+  {{- (.Files.Glob "files/poirot-realm.json").AsConfig | nindent 2 }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -57,5 +40,6 @@ metadata:
   namespace: {{ include "poirot.namespace" . }}
   labels:
     {{- include "poirot.labels" . | nindent 4 }}
-data: {}
+data:
+  {{- (.Files.Glob "files/{login.css,theme.properties,login.js}").AsConfig | nindent 2 }}
 {{- end }}

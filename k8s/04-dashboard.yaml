@@ -6,9 +6,10 @@
 #   back in the Secret.  For permanent changes, update 01-secret.yaml and
 #   run:  kubectl rollout restart deployment/hawk-scanner deployment/dashboard
 #
-# • Scan triggering: the dashboard uses `kubectl exec` via the in-cluster
-#   Kubernetes API (ServiceAccount poirot-scanner-sa with exec permissions).
-#   The docker socket is NOT used in K8s mode.
+# • Scan triggering: in K8s the dashboard runs the scanner bundled in its own
+#   image (/app/scanner) as a local subprocess. It does not talk to the
+#   Kubernetes API, so its ServiceAccount has no RBAC permissions and no
+#   mounted token. The docker socket is NOT used in K8s mode.
 #
 # • Both hawk-scanner and dashboard mount the same PVCs (ReadWriteOnce).
 #   podAffinity ensures they land on the same node.
@@ -100,9 +101,6 @@ spec:
             - name: fingerprint
               mountPath: /app/config/fingerprint.yml
               subPath: fingerprint.yml
-            - name: scripts
-              mountPath: /app/notification_manager.py
-              subPath: notification_manager.py
           livenessProbe:
             httpGet:
               path: /api/health
@@ -136,9 +134,6 @@ spec:
         - name: fingerprint
           configMap:
             name: poirot-fingerprint
-        - name: scripts
-          configMap:
-            name: poirot-scripts
 ---
 apiVersion: v1
 kind: Service

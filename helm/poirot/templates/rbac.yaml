@@ -1,3 +1,6 @@
+# ServiceAccount for the dashboard pod.
+# The dashboard runs the scanner as a local subprocess and never calls the
+# Kubernetes API, so it gets no Role/RoleBinding and no API token.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -6,30 +9,4 @@ metadata:
   labels:
     app: dashboard
     {{- include "poirot.labels" . | nindent 4 }}
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: dashboard-scanner-exec
-  namespace: {{ include "poirot.namespace" . }}
-rules:
-  - apiGroups: [""]
-    resources: ["pods"]
-    verbs: ["get", "list"]
-  - apiGroups: [""]
-    resources: ["pods/exec"]
-    verbs: ["create"]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: dashboard-scanner-exec
-  namespace: {{ include "poirot.namespace" . }}
-subjects:
-  - kind: ServiceAccount
-    name: dashboard
-    namespace: {{ include "poirot.namespace" . }}
-roleRef:
-  kind: Role
-  name: dashboard-scanner-exec
-  apiGroup: rbac.authorization.k8s.io
+automountServiceAccountToken: false

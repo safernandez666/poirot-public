@@ -93,9 +93,6 @@ spec:
             - name: fingerprint
               mountPath: /app/config/fingerprint.yml
               subPath: fingerprint.yml
-            - name: scripts
-              mountPath: /app/notification_manager.py
-              subPath: notification_manager.py
           livenessProbe:
             httpGet:
               path: /api/health
@@ -129,9 +126,6 @@ spec:
         - name: fingerprint
           configMap:
             name: poirot-fingerprint
-        - name: scripts
-          configMap:
-            name: poirot-scripts
 ---
 apiVersion: v1
 kind: Service

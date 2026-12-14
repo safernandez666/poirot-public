@@ -1,6 +1,13 @@
+{{- /*
+Disabled by default: use `helm install ... -n poirot --create-namespace`.
+Only enable if you manage the namespace through this release and install
+into a different (existing) namespace for the release record.
+*/ -}}
+{{- if .Values.createNamespace }}
 apiVersion: v1
 kind: Namespace
 metadata:
   name: {{ include "poirot.namespace" . }}
   labels:
     {{- include "poirot.labels" . | nindent 4 }}
+{{- end }}

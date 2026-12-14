@@ -69,9 +69,6 @@ spec:
             - name: fingerprint
               mountPath: /app/fingerprint.yml
               subPath: fingerprint.yml
-            - name: scripts
-              mountPath: /app/notification_manager.py
-              subPath: notification_manager.py
             # Shared data directory (alerts.db)
             - name: poirot-data
               mountPath: /app/data
@@ -95,6 +92,3 @@ spec:
         - name: fingerprint
           configMap:
             name: poirot-fingerprint
-        - name: scripts
-          configMap:
-            name: poirot-scripts

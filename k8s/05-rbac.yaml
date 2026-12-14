@@ -1,36 +1,12 @@
-# ServiceAccount + RBAC for the dashboard pod.
-# Allows the dashboard to exec into the hawk-scanner pod to trigger scans
-# (replaces `docker exec` with `kubectl exec` via the in-cluster K8s API).
+# ServiceAccount for the dashboard pod.
+# In K8s the dashboard runs the scanner as a local subprocess and never calls
+# the Kubernetes API, so it gets no Role/RoleBinding and no API token.
+# (Previously it had pods/exec on the whole namespace, which allowed a
+# compromised dashboard to exec into any pod, including Keycloak.)
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: poirot-dashboard-sa
   namespace: poirot
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: poirot-exec-role
-  namespace: poirot
-rules:
-  - apiGroups: [""]
-    resources: ["pods"]
-    verbs: ["get", "list"]
-  - apiGroups: [""]
-    resources: ["pods/exec"]
-    verbs: ["create"]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: poirot-exec-binding
-  namespace: poirot
-subjects:
-  - kind: ServiceAccount
-    name: poirot-dashboard-sa
-    namespace: poirot
-roleRef:
-  kind: Role
-  apiGroup: rbac.authorization.k8s.io
-  name: poirot-exec-role
+automountServiceAccountToken: false

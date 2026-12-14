@@ -2,6 +2,8 @@
 
 # -- Global settings
 namespace: poirot
+# -- Render a Namespace object (leave false when using --create-namespace)
+createNamespace: false
 
 # -- Dashboard (Flask API + Next.js frontend served by nginx)
 dashboard:
@@ -135,13 +137,3 @@ dataSources: {}
   # SOURCE_KAFKA_DEMO: '{"bootstrap_servers":"redpanda:9092","topics":"transactions","max_messages":"500","group_id":"poirot-scanner"}'
   # SOURCE_MYSQL_PROD: '{"host":"db.example.com","port":3306,"user":"scanner","password":"s3cr3t","database":"prod"}'
   # SOURCE_S3_MAIN: '{"access_key":"AKIA...","secret_key":"...","bucket_name":"my-bucket","region":"us-east-1"}'
-
-# -- ConfigMap file paths (relative to chart root or absolute)
-# These are used by the configmap-files template.
-# If installing from k8s/charts/poirot/, defaults point to repo root files.
-configFiles:
-  fingerprintYml: ""       # auto-detected from repo layout
-  connectionYml: ""
-  notificationManagerPy: ""
-  realmJson: ""
-  loginCss: ""

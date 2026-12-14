@@ -21,9 +21,6 @@ configMapGenerator:
   - name: poirot-connection-seed
     files:
       - connection.yml=files/connection.yml
-  - name: poirot-scripts
-    files:
-      - notification_manager.py=files/notification_manager.py
   - name: poirot-keycloak-realm
     files:
       - poirot-realm.json=files/poirot-realm.json

@@ -7,7 +7,7 @@ Deploy Poirot DSPM on Kubernetes using Helm.
 | Component | Image | Description |
 |-----------|-------|-------------|
 | Dashboard | `safernandez666/poirot-dashboard:latest` | Flask API + Next.js frontend (nginx) |
-| Scanner | `safernandez666/poirot-scanner:latest` | Hawk scanner (kept alive for ad-hoc `kubectl exec`) |
+| Scanner | `safernandez666/poirot-scanner:latest` | Hawk scanner pod (optional, for manual ad-hoc scans; the dashboard runs scans itself) |
 | Keycloak | `quay.io/keycloak/keycloak:26.1` | IAM / SSO (optional, enabled by default) |
 
 > **Note:** In Kubernetes, the dashboard runs scans via local subprocess (scanner code is bundled in the dashboard image). The `KUBERNETES_SERVICE_HOST` env var is auto-detected. The standalone scanner pod is for manual ad-hoc scans only.
@@ -18,14 +18,13 @@ Deploy Poirot DSPM on Kubernetes using Helm.
 # 1. Start Minikube (4GB RAM recommended for Keycloak)
 minikube start --memory=4096 --cpus=2
 
-# 2. Clone the repo (ConfigMaps need repo files)
-git clone https://github.com/safernandez666/poirot.git
-cd poirot
+# 2. Clone the repo
+git clone https://github.com/safernandez666/poirot-public.git
+cd poirot-public
 
-# 3. Install with the helper script
-cd k8s/charts/poirot
-chmod +x install.sh
-./install.sh
+# 3. Install the chart (ConfigMaps are built from helm/poirot/files/)
+helm upgrade --install poirot ./helm/poirot -n poirot --create-namespace
+#   or: ./helm/poirot/install.sh [RELEASE] [EXTRA_HELM_ARGS...]
 
 # 4. Wait for pods to be ready (~2-3 min for Keycloak)
 kubectl get pods -n poirot -w
@@ -34,27 +33,12 @@ kubectl get pods -n poirot -w
 minikube service dashboard -n poirot
 ```
 
-### Manual install (without helper script)
+To customize the default patterns, connection template or Keycloak realm/theme,
+edit the files under `helm/poirot/files/` before installing.
 
-```bash
-# Create namespace
-kubectl create namespace poirot
-
-# Create ConfigMaps from repo files
-kubectl create configmap poirot-fingerprint \
-  --from-file=fingerprint.yml=hawk-scanner/fingerprint.yml -n poirot
-kubectl create configmap poirot-connection-seed \
-  --from-file=connection.yml=hawk-scanner/connection.yml -n poirot
-kubectl create configmap poirot-scripts \
-  --from-file=notification_manager.py=hawk-scanner/notification_manager.py -n poirot
-kubectl create configmap poirot-keycloak-realm \
-  --from-file=poirot-realm.json=keycloak/poirot-realm.json -n poirot
-kubectl create configmap poirot-keycloak-theme \
-  --from-file=login.css=keycloak/themes/poirot/login/resources/css/login.css -n poirot
-
-# Install chart
-helm install poirot k8s/charts/poirot -n poirot
-```
+> **Upgrading from an older chart?** Older versions created a `pods/exec` Role
+> for the dashboard that is no longer used. Helm removes it automatically on
+> `helm upgrade`.
 
 ## Configuration
 
