@@ -245,7 +245,7 @@ Changes apply immediately to Keycloak and are persisted in `config/.env` (`KC_SS
 | Roles | `admin`, `analyst`, `viewer` |
 | Brute force protection | Enabled (5 failures > 5 min lockout) |
 
-To disable authentication, set `AUTH_ENABLED=false` in `.env`.
+To disable authentication, set `AUTH_ENABLED=false` in `config/.env` and restart (`docker compose up -d`).
 
 ---
 
