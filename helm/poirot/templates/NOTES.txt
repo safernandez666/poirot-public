@@ -17,13 +17,13 @@ Poirot DSPM has been installed!
 2. Keycloak admin console:
    kubectl port-forward svc/keycloak 8180:8080 -n {{ include "poirot.namespace" . }}
    # then: http://localhost:8180
-   # Admin: {{ .Values.auth.kcAdminUser }} / {{ .Values.auth.kcAdminPassword }}
+   # Admin: {{ .Values.auth.kcAdminUser }} / password generated on install:
+   kubectl get secret poirot-credentials -n {{ include "poirot.namespace" . }} -o jsonpath='{.data.KC_ADMIN_PASSWORD}' | base64 -d; echo
 
-   Pre-created users (poirot realm):
-   - poirot-admin / admin (admin role)
-   - admin-user / Test1234! (admin role)
-   - analyst-user / Test1234! (analyst role)
-   - viewer-user / Test1234! (viewer role)
+   Pre-created users (poirot realm): poirot-admin, admin-user (admin),
+   analyst-user (analyst), viewer-user (viewer). Initial password (a new one
+   is required at first login):
+   kubectl get secret poirot-credentials -n {{ include "poirot.namespace" . }} -o jsonpath='{.data.POIROT_INITIAL_PASSWORD}' | base64 -d; echo
 {{- end }}
 
 3. Run a scan:

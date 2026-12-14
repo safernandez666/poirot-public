@@ -67,14 +67,31 @@ helm install poirot k8s/charts/poirot -n poirot \
   --set ai.openrouter.model=google/gemma-2-9b-it:free
 ```
 
-## Default Users (Keycloak)
+## Credentials and Users (Keycloak)
 
-| User | Password | Role | Temporary? |
-|------|----------|------|------------|
-| poirot-admin | admin | admin | yes |
-| admin-user | Test1234! | admin | yes |
-| analyst-user | Test1234! | analyst | yes |
-| viewer-user | Test1234! | viewer | yes |
+There are no default passwords. On install the chart generates the Keycloak
+admin password, the `poirot-api` client secret, the API key salt and the
+initial user password into the `poirot-credentials` Secret (kept across
+`helm upgrade`; set `auth.kcAdminPassword`, `auth.kcApiClientSecret`,
+`auth.apiKeySecret` or `auth.initialPassword` to choose them):
+
+```bash
+kubectl get secret poirot-credentials -n poirot -o jsonpath='{.data.KC_ADMIN_PASSWORD}' | base64 -d; echo
+kubectl get secret poirot-credentials -n poirot -o jsonpath='{.data.POIROT_INITIAL_PASSWORD}' | base64 -d; echo
+```
+
+| User | Role |
+|------|------|
+| poirot-admin | admin |
+| admin-user | admin |
+| analyst-user | analyst |
+| viewer-user | viewer |
+
+All users start with the initial password and must set a new one at first
+login. Upgrading a release from an older chart keeps the existing Keycloak
+users and the previous client secret / API key salt (the old public
+defaults) so nothing breaks; rotate them and set the new values in
+`auth.*`.
 
 ## Uninstall
 

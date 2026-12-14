@@ -89,7 +89,12 @@ ingress:
 auth:
   enabled: "true"
   kcAdminUser: admin
-  kcAdminPassword: admin
+  # Credentials: empty = generated on install and kept on upgrade, in the
+  # poirot-credentials Secret (see NOTES after install). Set to choose them.
+  kcAdminPassword: ""
+  kcApiClientSecret: ""
+  apiKeySecret: ""
+  initialPassword: ""      # initial password of the seeded realm users (must be changed at first login)
   keycloakUrl: "http://keycloak:8080"
   keycloakRealm: poirot
   keycloakClientId: poirot-api

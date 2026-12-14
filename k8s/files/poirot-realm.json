@@ -91,7 +91,7 @@
       "enabled": true,
       "publicClient": false,
       "clientAuthenticatorType": "client-secret",
-      "secret": "${KC_API_CLIENT_SECRET:-change-me-in-production}",
+      "secret": "${KC_API_CLIENT_SECRET}",
       "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": true,
       "standardFlowEnabled": false,
@@ -176,10 +176,11 @@
       "credentials": [
         {
           "type": "password",
-          "value": "admin",
+          "value": "${POIROT_INITIAL_PASSWORD}",
           "temporary": true
         }
       ],
+      "requiredActions": ["UPDATE_PASSWORD"],
       "realmRoles": [
         "admin",
         "default-roles-poirot"
@@ -195,10 +196,11 @@
       "credentials": [
         {
           "type": "password",
-          "value": "Test1234!",
+          "value": "${POIROT_INITIAL_PASSWORD}",
           "temporary": true
         }
       ],
+      "requiredActions": ["UPDATE_PASSWORD"],
       "realmRoles": [
         "admin",
         "default-roles-poirot"
@@ -214,10 +216,11 @@
       "credentials": [
         {
           "type": "password",
-          "value": "Test1234!",
+          "value": "${POIROT_INITIAL_PASSWORD}",
           "temporary": true
         }
       ],
+      "requiredActions": ["UPDATE_PASSWORD"],
       "realmRoles": [
         "analyst",
         "default-roles-poirot"
@@ -233,10 +236,11 @@
       "credentials": [
         {
           "type": "password",
-          "value": "Test1234!",
+          "value": "${POIROT_INITIAL_PASSWORD}",
           "temporary": true
         }
       ],
+      "requiredActions": ["UPDATE_PASSWORD"],
       "realmRoles": [
         "viewer",
         "default-roles-poirot"

@@ -83,6 +83,16 @@ spec:
               value: "false"
             - name: THEHIVE_URL
               value: "http://thehive:9000"
+            - name: KC_API_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: poirot-credentials   # k8s/create-credentials.sh
+                  key: KC_API_CLIENT_SECRET
+            - name: API_KEY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: poirot-credentials
+                  key: API_KEY_SECRET
           envFrom:
             - secretRef:
                 name: poirot-secret

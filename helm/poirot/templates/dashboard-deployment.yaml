@@ -78,6 +78,16 @@ spec:
                 secretKeyRef:
                   name: poirot-secret
                   key: KEYCLOAK_CLIENT_ID
+            - name: KC_API_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: poirot-credentials
+                  key: KC_API_CLIENT_SECRET
+            - name: API_KEY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: poirot-credentials
+                  key: API_KEY_SECRET
           envFrom:
             - secretRef:
                 name: poirot-secret

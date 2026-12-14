@@ -9,6 +9,15 @@ metadata:
     {{- include "poirot.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.keycloak.replicas }}
+  # Keycloak's dev-file (H2) database can only be opened by one process: a
+  # rolling update deadlocks (new pod: "file is locked"; old pod kept until
+  # the new one is ready). Stop the old pod first: maxSurge 0 behaves like
+  # Recreate without changing the strategy type of existing Deployments.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: keycloak
@@ -36,8 +45,19 @@ spec:
             - name: KC_BOOTSTRAP_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: poirot-secret
+                  name: poirot-credentials
                   key: KC_ADMIN_PASSWORD
+            # Substituted by the realm import (poirot-realm.json)
+            - name: KC_API_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: poirot-credentials
+                  key: KC_API_CLIENT_SECRET
+            - name: POIROT_INITIAL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: poirot-credentials
+                  key: POIROT_INITIAL_PASSWORD
             - name: KC_DB
               value: dev-file
             - name: KC_HOSTNAME

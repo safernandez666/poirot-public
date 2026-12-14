@@ -341,6 +341,11 @@ For full configuration docs including IAM auth (S3, MSK), SASL/SCRAM, and Oracle
 > ```bash
 > kubectl delete role/poirot-exec-role rolebinding/poirot-exec-binding configmap/poirot-scripts -n poirot --ignore-not-found
 > ```
+>
+> They also need the credentials Secret (no more `admin`/`admin`): run
+> `sh k8s/create-credentials.sh` **before** `kubectl apply -k k8s/`, on new and
+> existing clusters (existing installs keep their current passwords). Helm
+> users get it automatically (`poirot-credentials`).
 
 When new images are published, update your deployment:
 
