@@ -187,17 +187,35 @@ Poirot uses **Keycloak** as identity provider. It starts automatically with the 
 | Service | URL | Credentials |
 |---------|-----|-------------|
 | Dashboard | http://localhost:8080 | Redirects to Keycloak login |
-| Keycloak Admin Console | http://localhost:8180 | `admin` / `admin` |
+| Keycloak Admin Console | http://localhost:8180 | `admin` / generated on first start |
 
-#### Test Users
+**Credentials are generated on the first start** — there are no default
+passwords. Read them once with:
 
-| User | Password | Role | Permissions |
-|------|----------|------|-------------|
-| `admin-user` | `Test1234!` | **admin** | Full access — settings, sources, patterns, scans, delete |
-| `analyst-user` | `Test1234!` | **analyst** | Run scans, add sources/patterns — no settings or delete |
-| `viewer-user` | `Test1234!` | **viewer** | Read-only — dashboard, alerts, timeline, reports |
+```bash
+docker compose logs init
+```
 
-> Passwords are temporary — Keycloak will prompt a change on first login.
+It shows the Keycloak admin password and the initial password of the
+pre-configured users; they are stored in the `poirot_secrets` volume. To
+choose your own, set `KC_ADMIN_PASSWORD` in `./.env`, or
+`POIROT_INITIAL_PASSWORD`, `KC_API_CLIENT_SECRET`, `API_KEY_SECRET` in
+`config/.env`, before the first start.
+
+#### Pre-configured Users
+
+| User | Role | Permissions |
+|------|------|-------------|
+| `admin-user` | **admin** | Full access — settings, sources, patterns, scans, delete |
+| `analyst-user` | **analyst** | Run scans, add sources/patterns — no settings or delete |
+| `viewer-user` | **viewer** | Read-only — dashboard, alerts, timeline, reports |
+
+> All of them start with the initial password and must set a new one at first login.
+
+> **Upgrading** an existing install: users, passwords and API keys are kept.
+> `docker compose logs init` warns that the old public defaults (`admin`/`admin`,
+> the `poirot-api` client secret, the API key salt) are still in use and how to
+> rotate them; `/api/system/info` lists them under `insecure_defaults`.
 
 #### Remote Access
 

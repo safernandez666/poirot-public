@@ -19,20 +19,33 @@ services:
   # Creates default config files on first run. connection.yml comes from the
   # clean template in this repo (config/connection.yml.example), not from the
   # image, so no pre-baked data sources are ever copied.
+  # Also generates this install's credentials on first start (Keycloak admin
+  # password, poirot-api client secret, API key salt, initial user password)
+  # into the poirot_secrets volume and prints the passwords once:
+  #   docker compose logs init
   init:
     image: safernandez666/poirot-scanner:${POIROT_TAG:-latest}
     container_name: poirot-init
     user: root
+    entrypoint: ["/bin/sh", "-c"]
+    env_file:
+      - path: ./config/.env
+        required: false
+    environment:
+      KC_ADMIN_USER: ${KC_ADMIN_USER:-admin}
+      KC_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:-}
     volumes:
       - ./config:/output
-    command: >
-      sh -c "
+      - poirot_secrets:/run/poirot-secrets
+      - keycloak_data:/keycloak-data:ro  # detects upgrades (realm already imported)
+    command:
+      - |
         mkdir -p /output;
         [ -f /output/connection.yml ] || cp /output/connection.yml.example /output/connection.yml;
         [ -f /output/fingerprint.yml ] || cp /app/fingerprint.yml /output/fingerprint.yml;
         [ -f /output/.env ] || { echo 'AUTH_ENABLED=true'; echo 'POIROT_PUBLIC_URL=http://localhost:8080'; echo 'KEYCLOAK_PUBLIC_URL=http://localhost:8180'; echo 'KC_HOSTNAME=http://localhost:8180'; } > /output/.env;
         echo 'Config ready.';
-      "
+        python /app/init_secrets.py
     restart: "no"
 
   # ============================================================================
@@ -42,13 +55,22 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.1
     container_name: keycloak
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    # Load the generated secrets: bootstrap admin password, and the values the
+    # realm import substitutes (${KC_API_CLIENT_SECRET}, ${POIROT_INITIAL_PASSWORD}).
+    entrypoint:
+      - /bin/bash
+      - -c
+      - set -a && . /run/poirot-secrets/secrets.env && set +a && export KC_BOOTSTRAP_ADMIN_PASSWORD="$$KC_ADMIN_PASSWORD" && exec /opt/keycloak/bin/kc.sh "$$@"
+      - kc.sh
     command: start-dev --import-realm --health-enabled=true
     env_file:
       - path: ./config/.env
         required: false
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER:-admin}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:-admin}
       KC_DB: dev-file
       KC_HTTP_ENABLED: "true"
       KC_HTTP_PORT: 8080
@@ -60,6 +82,7 @@ services:
       - ./keycloak/poirot-realm.json:/opt/keycloak/data/import/poirot-realm.json:ro
       - ./keycloak/themes/poirot:/opt/keycloak/themes/poirot:ro
       - keycloak_data:/opt/keycloak/data
+      - poirot_secrets:/run/poirot-secrets:ro
     networks:
       - hawk-network
     healthcheck:
@@ -90,16 +113,22 @@ services:
       - ./config/fingerprint.yml:/app/fingerprint.yml
       - poirot_data:/app/data
       - scanner_sources:/app/sources
-    command: tail -f /dev/null
+    # Internal scan-control service (the image default): the dashboard starts
+    # and stops scans through it, so it needs no Docker socket. Reachable only
+    # on hawk-network (no published port); token shared via poirot_data.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8790/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
     networks:
       - hawk-network
 
   dashboard:
     image: safernandez666/poirot-dashboard:${POIROT_TAG:-latest}
     container_name: hawk-dashboard
-    security_opt:
-      - no-new-privileges:false
-      - seccomp:unconfined
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
@@ -125,13 +154,15 @@ services:
       - KEYCLOAK_URL=http://keycloak:8080
       - KEYCLOAK_REALM=poirot
       - KEYCLOAK_CLIENT_ID=poirot-api
+      - SCANNER_MODE=service
+      - SCANNER_SERVICE_URL=http://hawk-scanner:8790
     volumes:
       - ./config/connection.yml:/app/config/connection.yml
       - ./config/fingerprint.yml:/app/config/fingerprint.yml
       - poirot_data:/app/data
       - scanner_sources:/app/sources
       - ./config/.env:/app/.env
-      - /var/run/docker.sock:/var/run/docker.sock
+      - poirot_secrets:/run/poirot-secrets:ro
     networks:
       - hawk-network
     restart: unless-stopped
@@ -402,6 +433,7 @@ networks:
 
 volumes:
   poirot_data:
+  poirot_secrets:
   keycloak_data:
   mysql_data:
   localstack_data:
