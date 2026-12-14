@@ -58,13 +58,13 @@
       "directAccessGrantsEnabled": false,
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
-      "rootUrl": "http://localhost:8080",
+      "rootUrl": "${POIROT_PUBLIC_URL:http://localhost:8080}",
       "baseUrl": "/",
       "redirectUris": [
-        "*"
+        "${POIROT_PUBLIC_URL:http://localhost:8080}/*"
       ],
       "webOrigins": [
-        "*"
+        "+"
       ],
       "attributes": {
         "post.logout.redirect.uris": "+"

@@ -92,6 +92,9 @@ auth:
   keycloakRealm: poirot
   keycloakClientId: poirot-api
   keycloakPublicUrl: "http://localhost:8180"    # change for production
+  # Dashboard URL as seen by the browser (no trailing slash). Keycloak only
+  # allows login redirects to this URL. Applied on first realm import.
+  dashboardPublicUrl: "http://localhost:8080"   # e.g. https://poirot.example.com
   kcSslRequired: "none"                          # "external" for production
 
 # -- Notifications (all disabled by default)

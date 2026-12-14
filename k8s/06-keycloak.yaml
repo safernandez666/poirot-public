@@ -52,6 +52,13 @@ spec:
                 secretKeyRef:
                   name: poirot-secret
                   key: KEYCLOAK_PUBLIC_URL
+            # Used by the realm import to restrict login redirect URIs
+            - name: POIROT_PUBLIC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: poirot-secret
+                  key: POIROT_PUBLIC_URL
+                  optional: true
             - name: KC_HTTP_ENABLED
               value: "true"
             - name: KC_HTTP_PORT

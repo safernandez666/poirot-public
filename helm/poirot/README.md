@@ -107,6 +107,7 @@ kubectl delete namespace poirot
 | `scanner.image` | `safernandez666/poirot-scanner:latest` | Scanner image |
 | `keycloak.enabled` | `true` | Deploy Keycloak |
 | `auth.enabled` | `"true"` | Require authentication |
+| `auth.dashboardPublicUrl` | `http://localhost:8080` | Dashboard URL as seen by the browser; only allowed login redirect (first realm import) |
 | `dashboard.service.type` | `NodePort` | Service type |
 | `dashboard.service.nodePort` | `30080` | NodePort port |
 | `ingress.enabled` | `false` | Enable Ingress |

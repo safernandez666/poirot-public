@@ -1,6 +1,9 @@
 # Secrets / credentials
 config/.env
 .env
+# Runtime config: written by the dashboard (contains source credentials).
+# A default copy is extracted from the image by the `init` service.
+config/connection.yml
 
 # OS
 .DS_Store

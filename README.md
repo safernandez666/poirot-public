@@ -48,17 +48,20 @@ Use this when you already have databases, S3 buckets, or Kafka clusters you want
 git clone https://github.com/safernandez666/poirot-public.git
 cd poirot-public
 
-cp .env.example .env
-# Edit .env — add your real data sources (MySQL, Oracle, S3, Kafka)
+mkdir -p config && cp .env.example config/.env
+# Edit config/.env — add your real data sources (MySQL, Oracle, S3, Kafka)
 
 docker compose up -d
 open http://localhost:8080
 ```
 
-This starts **only Poirot** (scanner + dashboard + Keycloak). You configure your data sources in `.env` or from the UI at `/sources`.
+This starts **only Poirot** (scanner + dashboard + Keycloak). You configure your data sources in `config/.env` or from the UI at `/sources`.
 
-> **Remote / Linux server?** If you access Poirot from a different machine (not `localhost`), set these in `config/.env` before starting:
+> **`config/.env` vs `.env`:** the containers read **`config/.env`** (notifications, sources, auth). The optional `.env` at the repo root is only for Docker Compose variables such as `POIROT_TAG`, `KC_ADMIN_PASSWORD` or `DEMO_BIND_ADDR` (see the bottom of `.env.example`).
+
+> **Remote / Linux server?** If you access Poirot from a different machine (not `localhost`), set these in `config/.env` before the first start:
 > ```bash
+> POIROT_PUBLIC_URL=http://<YOUR-SERVER-IP>:8080
 > KEYCLOAK_PUBLIC_URL=http://<YOUR-SERVER-IP>:8180
 > KC_HOSTNAME=http://<YOUR-SERVER-IP>:8180
 > ```
@@ -72,7 +75,7 @@ Use this to explore Poirot with synthetic data. It starts MySQL, S3 (LocalStack)
 git clone https://github.com/safernandez666/poirot-public.git
 cd poirot-public
 
-cp .env.example .env    # works out of the box, no edits needed
+mkdir -p config && cp .env.example config/.env    # works out of the box, no edits needed
 
 docker compose --profile demo up -d
 open http://localhost:8080
@@ -86,6 +89,8 @@ The demo profile adds:
 | **localstack** | S3-compatible storage with JSON files containing fake credentials and PII | 4566 |
 | **redpanda** | Kafka-compatible broker with 3 topics of sensitive messages | 19092 |
 | **demo-setup** | Seeds all the above with ~200 records of synthetic data, then exits | — |
+
+> Demo ports (MySQL, S3, Kafka, Oracle) are published on `127.0.0.1` only, since they use well-known demo credentials. Set `DEMO_BIND_ADDR=0.0.0.0` in the root `.env` to expose them on the network.
 
 Once everything is up, add the demo sources from the dashboard at `/sources` or add them to `config/.env`:
 
@@ -137,7 +142,7 @@ This adds:
 | **elasticsearch** | Search engine for TheHive | — |
 | **thehive** | TheHive 5 case management platform | 9000 |
 
-Configure `THEHIVE_API_KEY` in `.env` after creating an API key in TheHive.
+Configure `THEHIVE_API_KEY` in `config/.env` after creating an API key in TheHive.
 
 > **Note**: TheHive requires ~3GB RAM (Cassandra + Elasticsearch + TheHive).
 
@@ -171,7 +176,7 @@ docker compose --profile demo --profile oracle --profile thehive --profile ollam
 docker compose --profile oracle --profile thehive up -d
 ```
 
-> Images are pulled automatically from GitHub Container Registry — no build required.
+> Images are pulled automatically from Docker Hub — no build required.
 
 ---
 
@@ -196,14 +201,17 @@ Poirot uses **Keycloak** as identity provider. It starts automatically with the 
 
 #### Remote Access
 
-If you access Poirot from a different machine (not `localhost`), you **must** set both URLs in your `config/.env` so the browser and Keycloak know the public address:
+If you access Poirot from a different machine (not `localhost`), you **must** set these URLs in your `config/.env` so the browser and Keycloak know the public address:
 
 ```bash
+POIROT_PUBLIC_URL=http://<YOUR-SERVER-IP>:8080
 KEYCLOAK_PUBLIC_URL=http://<YOUR-SERVER-IP>:8180
 KC_HOSTNAME=http://<YOUR-SERVER-IP>:8180
 ```
 
 Then restart: `docker compose down && docker compose up -d`
+
+`POIROT_PUBLIC_URL` defines the only URL Keycloak will redirect to after login (the `poirot-dashboard` client no longer accepts `*`). It is read when the realm is imported, i.e. on Keycloak's **first** start. On an existing install, update it in the Keycloak admin console: *poirot realm → Clients → poirot-dashboard → Valid redirect URIs / Web origins*.
 
 Without this, the dashboard will show **"Authentication required but could not connect to the identity provider"** because the browser tries to reach `localhost:8180` on the client machine.
 
@@ -225,7 +233,7 @@ Configure Keycloak SSL requirements at **Settings > Security** without editing f
 | `external` | SSL for external requests only (recommended for production) |
 | `all` | SSL for all requests |
 
-Changes apply immediately to Keycloak and are persisted in `.env` (`KC_SSL_REQUIRED`) for restart survival.
+Changes apply immediately to Keycloak and are persisted in `config/.env` (`KC_SSL_REQUIRED`) for restart survival.
 
 #### Keycloak Details
 
@@ -272,7 +280,7 @@ Everything above, plus Ollama with llama3.2:3b for report generation.
 
 ## Configuration
 
-All settings live in `.env`. Copy `.env.example` and fill in your values.
+All settings live in `config/.env`. Copy `.env.example` to `config/.env` and fill in your values.
 
 ### Notification channels
 
@@ -285,7 +293,7 @@ All settings live in `.env`. Copy `.env.example` and fill in your values.
 
 ### Data sources
 
-Data sources are defined in `.env` with the format `SOURCE_{TYPE}_{NAME}={"field":"value",...}`:
+Data sources are defined in `config/.env` with the format `SOURCE_{TYPE}_{NAME}={"field":"value",...}`:
 
 ```bash
 # MySQL

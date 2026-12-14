@@ -2,7 +2,7 @@
 # Poirot DSPM — docker compose (pre-built images from Docker Hub)
 #
 # Usage:
-#   cp .env.example .env
+#   mkdir -p config && cp .env.example config/.env
 #   docker compose up -d                       # only Poirot
 #   docker compose --profile demo up -d        # Poirot + sample data sources
 #   docker compose --profile oracle up -d      # Poirot + Oracle XE demo
@@ -28,7 +28,7 @@ services:
         mkdir -p /output;
         [ -f /output/connection.yml ] || cp /app/connection.yml /output/connection.yml;
         [ -f /output/fingerprint.yml ] || cp /app/fingerprint.yml /output/fingerprint.yml;
-        [ -f /output/.env ] || { echo 'AUTH_ENABLED=true'; echo 'KEYCLOAK_PUBLIC_URL=http://localhost:8180'; echo 'KC_HOSTNAME=http://localhost:8180'; } > /output/.env;
+        [ -f /output/.env ] || { echo 'AUTH_ENABLED=true'; echo 'POIROT_PUBLIC_URL=http://localhost:8080'; echo 'KEYCLOAK_PUBLIC_URL=http://localhost:8180'; echo 'KC_HOSTNAME=http://localhost:8180'; } > /output/.env;
         echo 'Config ready.';
       "
     restart: "no"
@@ -151,8 +151,9 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: pocdb
+    # Demo ports bind to localhost only. Set DEMO_BIND_ADDR=0.0.0.0 to expose them.
     ports:
-      - "3306:3306"
+      - "${DEMO_BIND_ADDR:-127.0.0.1}:3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -172,7 +173,7 @@ services:
       - DEFAULT_REGION=us-east-1
       - DEBUG=1
     ports:
-      - "4566:4566"
+      - "${DEMO_BIND_ADDR:-127.0.0.1}:4566:4566"
     volumes:
       - localstack_data:/tmp/localstack
     healthcheck:
@@ -202,7 +203,7 @@ services:
       - --advertise-kafka-addr
       - internal://redpanda:9092,external://localhost:19092
     ports:
-      - "19092:19092"
+      - "${DEMO_BIND_ADDR:-127.0.0.1}:19092:19092"
     networks:
       - hawk-network
     healthcheck:
@@ -253,7 +254,7 @@ services:
       APP_USER: poirot
       APP_USER_PASSWORD: ${DEMO_ORACLE_APP_PASSWORD:-PoirotScan1}
     ports:
-      - "1521:1521"
+      - "${DEMO_BIND_ADDR:-127.0.0.1}:1521:1521"
     volumes:
       - oracle_data:/opt/oracle/oradata
     networks:
