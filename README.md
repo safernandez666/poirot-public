@@ -317,6 +317,13 @@ For full configuration docs including IAM auth (S3, MSK), SASL/SCRAM, and Oracle
 
 ## Updating to the latest version
 
+> **Check your data sources after updating.** Older versions created `config/connection.yml` from a template that included a sample MySQL source named `poidb` (host `192.168.1.20`). If you see it under `/sources` and it isn't yours, delete it (or remove the `poidb` block from `config/connection.yml`). New installs use the clean template in `config/connection.yml.example`.
+>
+> **Kubernetes (`kubectl apply -k k8s/`) users:** the dashboard no longer needs `pods/exec` permissions and no longer mounts a `notification_manager.py` override. `kubectl apply` doesn't delete removed objects, so clean them up once:
+> ```bash
+> kubectl delete role/poirot-exec-role rolebinding/poirot-exec-binding configmap/poirot-scripts -n poirot --ignore-not-found
+> ```
+
 When new images are published, update your deployment:
 
 ```bash

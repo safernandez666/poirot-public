@@ -16,7 +16,9 @@
 
 services:
 
-  # Extracts default config files from the image on first run.
+  # Creates default config files on first run. connection.yml comes from the
+  # clean template in this repo (config/connection.yml.example), not from the
+  # image, so no pre-baked data sources are ever copied.
   init:
     image: safernandez666/poirot-scanner:${POIROT_TAG:-latest}
     container_name: poirot-init
@@ -26,7 +28,7 @@ services:
     command: >
       sh -c "
         mkdir -p /output;
-        [ -f /output/connection.yml ] || cp /app/connection.yml /output/connection.yml;
+        [ -f /output/connection.yml ] || cp /output/connection.yml.example /output/connection.yml;
         [ -f /output/fingerprint.yml ] || cp /app/fingerprint.yml /output/fingerprint.yml;
         [ -f /output/.env ] || { echo 'AUTH_ENABLED=true'; echo 'POIROT_PUBLIC_URL=http://localhost:8080'; echo 'KEYCLOAK_PUBLIC_URL=http://localhost:8180'; echo 'KC_HOSTNAME=http://localhost:8180'; } > /output/.env;
         echo 'Config ready.';
