@@ -167,7 +167,9 @@ services:
       - hawk-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost/api/health"]
+      # 127.0.0.1, not localhost: in the container localhost resolves to ::1
+      # first and nginx listens on IPv4 only, so the check always failed.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
